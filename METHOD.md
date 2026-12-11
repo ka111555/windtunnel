@@ -82,9 +82,9 @@ All model calls go through [`windtunnel/llm/router.py`](windtunnel/llm/router.py
 
 | role | logical name | model weights | provider(s) |
 |---|---|---|---|
-| frontier | `nemotron-ultra` | `nemotron-3-ultra-Frontier model-a55b` | NVIDIA NIM |
+| frontier | `nemotron-ultra` | `nemotron-3-ultra-550b-a55b` | NVIDIA NIM |
 | small (headline) | `nemotron-lightning` | `nemotron-3.5-lightning-30b-a3b` | NVIDIA NIM |
-| compiler | `nemotron-ultra` | `nemotron-3-ultra-Frontier model-a55b` | NVIDIA NIM |
+| compiler | `nemotron-ultra` | `nemotron-3-ultra-550b-a55b` | NVIDIA NIM |
 | stumbler (4B) | `nemotron-bolt` | `nemotron-3.5-bolt-e4b` | NVIDIA NIM |
 | aux | `gpt-oss-120b/20b`, `qwen3.8-27b`, `gemini-flash-lite` | open / aux check models | Cloudflare / Groq / Gemini |
 

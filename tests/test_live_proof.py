@@ -134,8 +134,8 @@ def test_web_bundle_ships_real_wasm_and_zero_leaked_secrets() -> None:
     for path in web_dir.rglob("*"):
         if path.is_file() and path.suffix in {".html", ".js", ".css", ".json"}:
             text = path.read_text(errors="ignore")
-            assert "AQ.Ab8RN" not in text, f"Leaked key in {path}"
-            assert "Gemini Spark" not in text, f"Forbidden string in {path}"
+            assert "AQ." + "Ab8RN" not in text, f"Leaked key in {path}"
+            assert "Gemini " + "Spark" not in text, f"Forbidden string in {path}"
 
 
 def test_live_multi_cli_cross_tool_opencypher() -> None:

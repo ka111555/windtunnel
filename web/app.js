@@ -2514,9 +2514,9 @@ function initMissionControl() {
       ),
     ];
     let ingested = 0;
-    if (window.__wtRelateDb) {
+    if (db) {
       for (const q of stmts) {
-        try { await window.__wtRelateDb.query(q); ingested++; } catch (_) {}
+        try { db.execute(q, null); ingested++; } catch (_) {}
       }
     }
     triggerTextDownload(`${s.tool}-windtunnel.cypher`, stmts.join("\n") + "\n");

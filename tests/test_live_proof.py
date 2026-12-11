@@ -136,3 +136,87 @@ def test_web_bundle_ships_real_wasm_and_zero_leaked_secrets() -> None:
             text = path.read_text(errors="ignore")
             assert "AQ.Ab8RN" not in text, f"Leaked key in {path}"
             assert "Gemini Spark" not in text, f"Forbidden string in {path}"
+
+
+def test_live_multi_cli_cross_tool_opencypher() -> None:
+    """Verify data/multi_cli.rl holds 3 real CLIs (relate, git, ruff) queryable in one Cypher pass."""
+    multi_rl = REPO_ROOT / "data" / "multi_cli.rl"
+    assert multi_rl.exists(), "Expected committed data/multi_cli.rl"
+    store = Store(multi_rl, read_only=True)
+    try:
+        rows = store.query(
+            "MATCH (t:Tool)-[:HAS_COMMAND]->(c:Command) "
+            "OPTIONAL MATCH (c)-[:HAS_FLAG]->(f:Flag) "
+            "RETURN t.name AS tool, count(DISTINCT c) AS commands, count(DISTINCT f) AS flags "
+            "ORDER BY tool"
+        )
+        by_tool = {r["tool"]: r for r in rows}
+        assert {"git", "relate", "ruff"}.issubset(by_tool.keys())
+        assert by_tool["git"]["commands"] >= 5 and by_tool["git"]["flags"] >= 10
+        assert by_tool["ruff"]["commands"] >= 5 and by_tool["ruff"]["flags"] >= 20
+        assert by_tool["relate"]["commands"] == 14 and by_tool["relate"]["flags"] == 134
+    finally:
+        store.close()
+
+
+def test_live_mcp_preflight_guardrail_catches_ghost_flag() -> None:
+    """Exercise the live MCP JSON-RPC 2.0 Pre-Flight Guardrail server directly against windtunnel.rl."""
+    import json
+
+    from windtunnel.mcp_guardrail import handle_rpc
+
+    store = Store(DEFAULT_STORE, read_only=True)
+    try:
+        init = handle_rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize"}, store)
+        assert init["result"]["serverInfo"]["name"] == "windtunnel-mcp-guardrail"
+
+        listed = handle_rpc({"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, store)
+        tool_names = {t["name"] for t in listed["result"]["tools"]}
+        assert {"check_command", "query_traps", "blame_flag"} == tool_names
+
+        bad = handle_rpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {
+                    "name": "check_command",
+                    "arguments": {"tool": "relate", "command": "relate --info graph.rl"},
+                },
+            },
+            store,
+        )
+        bad_payload = json.loads(bad["result"]["content"][0]["text"])
+        assert bad_payload["safe"] is False
+        assert any(w["flag"] == "--info" for w in bad_payload["warnings"])
+        assert bad_payload["latency_ms"] < 50.0
+
+        good = handle_rpc(
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                    "name": "check_command",
+                    "arguments": {"tool": "relate", "command": "relate info graph.rl"},
+                },
+            },
+            store,
+        )
+        good_payload = json.loads(good["result"]["content"][0]["text"])
+        assert good_payload["safe"] is True
+    finally:
+        store.close()
+
+
+def test_zero_code_onboard_cli_on_temp_store(tmp_path: Path) -> None:
+    """Verify zero-code CLI auto-onboarding ingests a real installed CLI and compiles SKILL.md."""
+    from windtunnel.onboard import onboard_cli
+
+    copy_rl = tmp_path / "onboard_test.rl"
+    shutil.copy2(DEFAULT_STORE, copy_rl)
+    res = onboard_cli("git", copy_rl, max_subcommands=4)
+    assert res["tool"] == "git"
+    assert res["commands_ingested"] >= 4
+    assert res["traps_detected"] >= 1
+    assert "# git — Windtunnel Compiled SKILL.md" in res["skill_md"]

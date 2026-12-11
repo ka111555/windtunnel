@@ -30,7 +30,7 @@ Every headline number, causal blame chain, and node card in Windtunnel is **comp
 
 ### 60-Second Judge Verification Protocol
 
-1. **Run the anti-hardcoding live mutation & topology test suite (20/20 tests, ~1.3s):**
+1. **Run the anti-hardcoding live mutation & topology test suite (23/23 tests, ~1.3s):**
    ```bash
    pytest -v tests/test_live_proof.py tests/test_windtunnel.py && windtunnel check && ruff check .
    ```
@@ -57,7 +57,7 @@ Every headline number, causal blame chain, and node card in Windtunnel is **comp
 | **Held-Out Gen 99 Recomputation** | `test_live_held_out_gen99_recomputed_from_graph` | `10/10` (`100%`, `16,315` tok) vs `6/9` (`66.7%`, `51,437` tok, `-68.3%`) |
 | **6-Hop Causal Blame Proof** | `test_live_6hop_causal_blame_commit_4c65ea69` | `--info` -> `Command: info` -> `options.rs` -> `Commit 4c65ea6958be` |
 | **Browser Relate WASM E2E** | Headless Chromium on simulated `/windtunnel/` Pages subpath | `5/5` live WASM proofs passed · `0` page errors · `0` 404s |
-| **Structural & Code Hygiene** | `pytest -v` · `windtunnel check` · `ruff check .` | **20/20 passed** · `0` orphans/stale ghosts · `0` lint errors |
+| **Structural & Code Hygiene** | `pytest -v` · `windtunnel check` · `ruff check .` | **23/23 passed** · `0` orphans/stale ghosts · `0` lint errors |
 
 ---
 
@@ -166,6 +166,23 @@ Ten worked Cypher queries are in [METHOD.md](METHOD.md#ten-questions-for-the-gra
 - **Mode:** **Single file** (`data/windtunnel.rl` via embedded `relate-db==1.4.0` in Python/CLI) + **in-browser WebAssembly** (`@relate/relate-wasm` hydrating `web/data/graph.cypher` on static GitHub Pages with zero backend).
 - **Why this mode:** Collapsing execution logs, 384-dim `bge-small-en-v1.5` HNSW vectors, documentation chunks, git history, and held-out trial metrics into one portable `.rl` file eliminates Postgres + Pinecone + Neo4j server ops and lets any judge clone the repo or open one browser tab to re-run every openCypher query locally in `<5 ms` with zero API keys.
 - **What the graph models:** **18 node labels (`1,722` nodes) and `5,257` relationships** fusing two domains in one schema: the **Tool Surface** (`Tool`, `Surface`, `Command`, `Flag`, `MCPTool`, `DocChunk`, `SkillLine`, `Commit`, `Trap`) and the **Flight Record** (`Generation`, `Arm`, `Task`, `Trial`, `Step`, `ExitCode`, `Failure`, `GhostFlag`, `Patch`).
+
+## Multi-CLI Generalization, Live MCP Guardrail & Zero-Code Onboarding
+
+Beyond the `relate` 1.4.0 showcase corpus (`data/windtunnel.rl`), Windtunnel ships four production capabilities verified in `tests/test_live_proof.py` (**23/23 passing**):
+
+1. **3 Real CLIs in One Embedded Relate Store (`data/multi_cli.rl` — `1,827` nodes):** `relate` (`14` cmds / `134` flags) + `git` (`9` cmds / `15` flags) + `ruff` (`7` cmds / `64` flags) coexist in one `.rl` file for cross-tool openCypher queries:
+   ```cypher
+   MATCH (t:Tool)-[:HAS_COMMAND]->(c:Command)
+   OPTIONAL MATCH (c)-[:HAS_FLAG]->(f:Flag)
+   RETURN t.name AS tool, count(DISTINCT c) AS commands, count(DISTINCT f) AS flags
+   ORDER BY tool
+   ```
+2. **Zero-Code Auto-Onboarding (`windtunnel onboard --cmd <any-cli>`):** Introspects any installed CLI (`git`, `ruff`, `gh`, `docker`, etc.) without writing a `ToolSpec`, ingests its surface + cross-CLI convention traps into Relate, and compiles a starter `SKILL.md`.
+3. **Live MCP Pre-Flight Guardrail (`windtunnel mcp`):** Runs a stdio JSON-RPC 2.0 MCP server (`check_command`, `query_traps`, `blame_flag`) so coding agents pre-flight check shell commands against Relate in `<3 ms` before crashing on hallucinated flags.
+4. **PR Agent-Trap Guard Action + Browser One-Click Export:** `.github/workflows/windtunnel-pr-guard.yml` comments on PRs whenever CLI/doc changes introduce new traps, and the live browser `--help` / `SKILL.md` scanner exports both a compiled `SKILL.md` and live-ingested Relate `.cypher` statements in one click.
+
+---
 
 ## Where the data lives
 

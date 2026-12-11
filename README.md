@@ -79,7 +79,7 @@ Most agent observability stacks bolt together Postgres (logs), Pinecone (vectors
 Windtunnel ships with the full `1,722`-node Relate store (`data/windtunnel.rl`) and browser WebAssembly bundle (`web/`), so judges can verify every metric offline with zero API keys:
 
 ```bash
-git clone https://github.com/ka111555/windtunnel.git && cd windtunnel-main
+git clone https://github.com/ka111555/windtunnel.git && cd windtunnel
 python3 -m http.server 8000 -d web
 # Open http://localhost:8000 — Relate WASM hydrates 1,722 nodes in ~2s
 ```
@@ -105,6 +105,8 @@ On held-out tasks the compiler never saw (`generation = 99`), a **30B small mode
 | frontier model + raw docs | 80% (8/10) | [0.49, 0.943] | 18.9k (`18,880`) | 4.3 |
 | small (30B) + shipped skill | 66.7% (6/9) | [0.354, 0.879] | 51.4k (`51,437`) | 7.6 |
 | small (30B) + raw docs | 70% (7/10) | [0.397, 0.892] | 32.9k (`32,913`) | 7.2 |
+
+> *Sample-size note (`6/9` on `small + shipped skill`):* All 5 held-out tasks were targeted at 2 seeds each (`n = 10`); one second-seed run on `relate/L2-top-contributor` did not complete during recording, so `data/windtunnel.rl` holds 9 recorded trials for that cell (`n = 2` on the other four tasks, `n = 1` on `L2-top-contributor`). We report the exact raw denominator (`6/9`) directly from the graph without dropping or imputing any trial.
 
 The shipped Relate skill is **worst on cost**: a `17.4 KB` (`17,417` chars, `17,493` bytes) manual re-sent every turn. The compiler shrank it to **`6.2 KB`** (`6,225` chars, `6,267` bytes), lifted training pass rate from `50%` to `87.5%` (`88%`), and cut training tokens by `63%`.
 
@@ -160,6 +162,19 @@ Ten worked Cypher queries are in [METHOD.md](METHOD.md#ten-questions-for-the-gra
 
 ## How it uses Relate
 
+- **Use case:** Flight recorder, 6-hop causal blame engine, and self-improving `SKILL.md` compiler for AI coding agents using CLIs and MCP tools.
+- **Mode:** **Single file** (`data/windtunnel.rl` via embedded `relate-db==1.4.0` in Python/CLI) + **in-browser WebAssembly** (`@relate/relate-wasm` hydrating `web/data/graph.cypher` on static GitHub Pages with zero backend).
+- **Why this mode:** Collapsing execution logs, 384-dim `bge-small-en-v1.5` HNSW vectors, documentation chunks, git history, and held-out trial metrics into one portable `.rl` file eliminates Postgres + Pinecone + Neo4j server ops and lets any judge clone the repo or open one browser tab to re-run every openCypher query locally in `<5 ms` with zero API keys.
+- **What the graph models:** **18 node labels (`1,722` nodes) and `5,257` relationships** fusing two domains in one schema: the **Tool Surface** (`Tool`, `Surface`, `Command`, `Flag`, `MCPTool`, `DocChunk`, `SkillLine`, `Commit`, `Trap`) and the **Flight Record** (`Generation`, `Arm`, `Task`, `Trial`, `Step`, `ExitCode`, `Failure`, `GhostFlag`, `Patch`).
+
+## Where the data lives
+
+- **Committed embedded Relate store:** [`data/windtunnel.rl`](data/windtunnel.rl) (`18 MB`, `1,722` nodes, `5,257` relationships — inspectable directly with `relate --database data/windtunnel.rl --read-only`, `windtunnel check`, or `pytest -v`).
+- **Browser WebAssembly graph export:** [`web/data/graph.cypher`](web/data/graph.cypher) (auto-hydrated client-side by `web/vendor/relate-wasm/relate_bg.wasm` on [ka111555.github.io/windtunnel](https://ka111555.github.io/windtunnel/) or `python3 -m http.server 8000 -d web`).
+- **Recorded transcripts & evolved skills:** [`web/data/flights/`](web/data/flights/), [`web/data/report.json`](web/data/report.json), and [`data/skills/`](data/skills/).
+
+### Graph Architecture Details
+
 The graph is the analytical mechanism, not a passive log store. Nodes split into the **tool surface** (`Tool, Surface, Command, Flag, ExitCode, MCPTool, SkillLine, DocChunk, Commit`) and the **flight record** (`Task, Arm, Trial, Step, Failure, GhostFlag, Trap, Patch, Generation`). Blame edges connect both halves so one query explains a failure end to end:
 
 ```cypher
@@ -189,7 +204,7 @@ To re-run live agent trials, skill evolution, or held-out proofs, Windtunnel use
 
 | Provider | Exact Env Variable(s) | Configured Model IDs (`windtunnel/llm/models.py`) | Role |
 | :--- | :--- | :--- | :--- |
-| **NVIDIA NIM** | `NVIDIA_API_KEY` | `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-Frontier model-a55b`, `nvidia/nemotron-3.5-bolt-e4b` | Headline small, frontier, compiler, and stumbler |
+| **NVIDIA NIM** | `NVIDIA_API_KEY` | `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-bolt-e4b` | Headline small, frontier, compiler, and stumbler |
 | **Cloudflare Workers AI** | `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | `@cf/openai/gpt-oss-120b`, `@cf/openai/gpt-oss-20b`, `@cf/qwen/qwen3.8-27b` | Cross-model failover pool |
 | **Groq** | `GROQ_API_KEY` | `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b` | Cross-model failover pool |
 | **Google Gemini** | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | Extra model family |
@@ -244,7 +259,7 @@ Every figure in this repository comes from recorded transcripts and the committe
 
 ## AI-Assisted Development & Verification Disclosure
 
-- **AI-assisted authorship:** Codebase development was assisted by **Kiro Agent** (visible in `git log`), followed by an independent final audit of the dashboard UI, test suite, and documentation numbers against [`data/windtunnel.rl`](data/windtunnel.rl) and [`web/data/report.json`](web/data/report.json).
+- **AI-assisted authorship:** Codebase development was assisted by **Kiro Agent**, followed by an independent final audit of the dashboard UI, test suite, and documentation numbers against [`data/windtunnel.rl`](data/windtunnel.rl) and [`web/data/report.json`](web/data/report.json).
 - **BYOK secrets discipline:** Provider credentials are supplied exclusively at runtime via environment variables (`NVIDIA_API_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GROQ_API_KEY`, `GEMINI_API_KEY`). Zero keys are committed to git or written to logs or transcripts (`windtunnel/llm/providers.py`).
 - **Verification commands:**
   - `pytest -v` (unit and graph schema/export checks)

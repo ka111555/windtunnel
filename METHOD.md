@@ -74,7 +74,7 @@ Observed progression (`gen 0` to `gen 3`):
 
 ## Prove
 
-The held-out matrix (`generation = 99`, `59` trials, `325` steps) tests `raw_docs`, `shipped_skill`, and `evolved_skill` across `nemotron-ultra` (Frontier model) and `nemotron-lightning` (30B) at `2` seeds per task (`n=10` per cell, `n=9` for `nemotron-lightning/shipped_skill`). Surviving patches link `PROVEN_BY` to held-out passing trials (`20` held-out passes across the `7` `PROVEN_BY` patch summaries in `report.json`). Additional recorded cohorts in `data/windtunnel.rl`: `gen 3` (`8` trials, `46` steps), `gen 55` live flight replay on `relate/L3-vector-cities` (`2` trials, `21` steps), `gen 77` 4B stumble pass (`10` trials, `43` steps), and `gen 78` out-of-sample trap test (`36` trials, `228` steps).
+The held-out matrix (`generation = 99`, `59` trials, `325` steps) tests `raw_docs`, `shipped_skill`, and `evolved_skill` across `nemotron-ultra` (Frontier model) and `nemotron-lightning` (30B) at `2` seeds per task (`n=10` per cell; `n=9` for `nemotron-lightning/shipped_skill` because one second-seed run on `relate/L2-top-contributor` did not complete during recording—reported verbatim as `6/9` from `data/windtunnel.rl`). Surviving patches link `PROVEN_BY` to held-out passing trials (`20` held-out passes across the `7` `PROVEN_BY` patch summaries in `report.json`). Additional recorded cohorts in `data/windtunnel.rl`: `gen 3` (`8` trials, `46` steps), `gen 55` live flight replay on `relate/L3-vector-cities` (`2` trials, `21` steps), `gen 77` 4B stumble pass (`10` trials, `43` steps), and `gen 78` out-of-sample trap test (`36` trials, `228` steps).
 
 ## Models and the router
 

@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Windtunnel — Agent Failure Blame &amp; Skill Compiler on Relate</title>
+<link rel="icon" href="data:," />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./style.css" />
+  <meta name="description" content="Windtunnel: git blame for AI agents. Measure, trace, and compile SKILL.md on a single embedded Relate graph — 100% (10/10) held-out pass rate, -68% tokens, zero keys in browser WASM." />
+  <meta property="og:title" content="WINDTUNNEL — git blame for AI agents · Powered by Relate" />
+  <meta property="og:description" content="1,722-node Relate graph in browser WASM. Trace runtime agent crashes to exact maintainer commits in <5 ms and compile 6.2 KB SKILL.md files that beat frontier models." />
+  <meta property="og:image" content="./og-card.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WINDTUNNEL — git blame for AI agents" />
+  <meta name="twitter:image" content="./og-card.png" />
+</head>
+<body>
+<div class="mc-shell">
+  <!-- ==================== FLOATING GLASS TOPBAR ==================== -->
+  <header class="mc-topbar" aria-label="Mission Control navigation">
+    <div class="mc-topbar-inner">
+      <div class="mc-brand">
+        <div class="brand-icon-wrap" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="3.5" width="19" height="17" rx="5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M6 9.5h9.5M6 12.5h6.5M6 15.5h9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <circle cx="17.5" cy="12.5" r="2.2" fill="#22d3ee" />
+          </svg>
+        </div>
+        <div class="mc-brand-text">
+          <span class="brand-name">Windtunnel</span>
+          <span class="brand-chip">Relate 1.4.0</span>
+        </div>
+      </div>
+
+      <nav class="mc-nav" aria-label="Workspaces">
+        <button type="button" class="nav-item active" data-view="overview" aria-current="page">Overview</button>
+        <button type="button" class="nav-item" data-view="blame">Blame Graph <span class="nav-pill" id="navBlameCount">3</span></button>
+        <button type="button" class="nav-item" data-view="replay">Flight Replay <span class="nav-pill pos" id="navReplayDelta">-56%</span></button>
+        <button type="button" class="nav-item" data-view="traps">Diff &amp; Scanner <span class="nav-pill" id="navTrapCount">8</span></button>
+        <button type="button" class="nav-item" data-view="cypher">Cypher Studio <span class="nav-pill info">WASM</span></button>
+      </nav>
+
+      <div class="mc-actions">
+        <div class="wasm-pill" title="Embedded Relate WebAssembly engine running locally in browser">
+          <span class="status-dot" id="engineDot" aria-hidden="true"></span>
+          <span id="engineBar">Relate WASM: loading...</span>
+        </div>
+        <button type="button" class="mc-cmd-btn" id="cmdPaletteBtn" title="Open Command Palette (Cmd+K)">
+          <span>Quick actions</span>
+          <kbd>⌘K</kbd>
+        </button>
+        <button type="button" class="ctrl-btn" id="soundToggleBtn" title="Toggle subtle UI micro-sound" aria-pressed="true">SFX On</button>
+      <button type="button" id="byokBtn" class="ctrl-btn byok-btn" title="Bring Your Own API Key (session-only)">
+          <span class="byok-dot" id="byokDot" aria-hidden="true"></span>
+          <span id="byokBtnLabel">BYOK</span>
+        </button>
+        <button type="button" id="themeToggle" class="theme-btn" aria-pressed="true" title="Toggle Dark / Daylight mode">Light</button>
+      </div>
+    </div>
+    <div class="aero-statusbar">
+      <div class="aero-statusbar-inner">
+        <span><span class="sb-dot"></span><strong>Relate WASM</strong> · 1,722 nodes · 5,257 edges · sub-5 ms queries · offline · zero keys</span>
+        <span class="code-font sb-right">Press <kbd>⌘K</kbd> anywhere · Click any metric to verify live in WASM</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mc-main">
+    <!-- ==================== VIEW 1: OVERVIEW (MISSION CONTROL) ==================== -->
+    <section class="view-pane active" data-pane="overview" aria-label="Overview">
+      <!-- FULL-BLEED AERODYNAMIC WIND-TUNNEL PARTICLE FLOW + DRAGGABLE BEFORE/AFTER SLIDER -->
+      <div class="aero-stage" id="aeroStage">
+        <canvas id="aeroCanvas" width="1360" height="250" aria-label="Aerodynamic particle flow comparing turbulent shipped manual vs laminar compiled skill"></canvas>
+        <div class="aero-divider" id="aeroDivider" style="left: 50%">
+          <div class="aero-handle" id="aeroHandle" title="Drag left/right to morph turbulent vs laminar flow">
+            <span>⇄</span>
+          </div>
+        </div>
+        <div class="aero-overlay-top">
+          <div class="aero-side-badge is-bad">
+            <span class="pill negative">BEFORE · SHIPPED MANUAL (17.4 KB)</span>
+            <span class="aero-side-stat num">51.4k tokens · 7 crashes · 66.7% pass</span>
+          </div>
+          <div class="aero-side-badge is-good">
+            <span class="pill positive">AFTER · COMPILED SKILL (6.2 KB)</span>
+            <span class="aero-side-stat num">16.3k tokens · 10/10 pass · laminar flow</span>
+          </div>
+        </div>
+        <div class="aero-floating-badges">
+          <button type="button" class="aero-metric-pill is-win" data-verify="headline">
+            <span class="amp-val num">100% (10/10)</span>
+            <span class="amp-lbl">30B beats Frontier · Verify in WASM ↗</span>
+          </button>
+          <button type="button" class="aero-metric-pill" data-verify="matrix">
+            <span class="amp-val num">-68% tokens</span>
+            <span class="amp-lbl">51.4k → 16.3k/task · Verify ↗</span>
+          </button>
+          <button type="button" class="aero-metric-pill" data-verify="blame">
+            <span class="amp-val num">+33.3 pts</span>
+            <span class="amp-lbl">6-hop blame in &lt;3 ms · Verify ↗</span>
+          </button>
+        </div>
+      </div>
+      <div class="mc-hero">
+        <div class="mc-hero-left">
+          <div class="eyebrow-pill"><span class="pulse-dot"></span>GIT BLAME FOR AI AGENT FAILURES · BUILT ON RELATE BY NEO4J</div>
+          <h1>A 30B model with a compiled <span class="grad-text">6.2 KB skill</span> beats a Frontier model.</h1>
+          <p class="hero-sub">Windtunnel records every CLI command an AI agent runs into an embedded Relate graph, traces hallucinated flags to the exact Rust commit, and compiles a tighter <code class="code-font">SKILL.md</code> proven on unseen held-out tasks.</p>
+
+          <!-- Interactive "Break a Flag" Live Simulator right on the Hero -->
+          <div class="break-sim" id="breakSim">
+            <div class="break-sim-head">
+              <div class="win-dots" aria-hidden="true"><span class="d-red"></span><span class="d-amber"></span><span class="d-green"></span></div>
+              <span class="break-sim-title">LIVE INTERACTIVE SIMULATOR — BREAK A FLAG &amp; WATCH RELATE BLAME IT</span>
+              <span class="break-sim-ms code-font" id="breakSimMs">WASM ready</span>
+            </div>
+            <div class="break-sim-row">
+              <span class="term-prompt code-font">$ relate</span>
+              <input id="breakSimInput" class="code-input code-font" type="text" value="--info" aria-label="Simulate a hallucinated CLI flag" />
+              <button type="button" id="breakSimRun" class="btn-primary">Trace Blame</button>
+            </div>
+            <div class="break-sim-chips">
+              <button type="button" class="chip-btn code-font" data-sim="--info">--info</button>
+              <button type="button" class="chip-btn code-font" data-sim="--output">--output</button>
+              <button type="button" class="chip-btn code-font" data-sim="--env">--env</button>
+            </div>
+            <div class="break-sim-out" id="breakSimOut"></div>
+          </div>
+        </div>
+
+        <div class="mc-hero-right">
+          <div class="proof-stage">
+            <div class="proof-stage-head">
+              <div>
+                <div class="proof-kicker">HELD-OUT BENCHMARK · GEN 99 (UNSEEN TASKS)</div>
+                <div class="proof-title">Small Model vs Frontier Model</div>
+              </div>
+              <button type="button" class="verify-btn" data-verify="headline">Verify in WASM ↗</button>
+            </div>
+
+            <div class="proof-bars">
+              <div class="proof-bar-row is-win">
+                <div class="pb-meta">
+                  <span class="pb-name"><strong>30B + Evolved Skill (6.2 KB)</strong> <span class="pill positive">BEATS FRONTIER</span></span>
+                  <span class="pb-stat num"><strong>100%</strong> · 10/10 · 16.3k tok</span>
+                </div>
+                <div class="pb-track"><div class="pb-fill win" style="width: 100%"></div></div>
+              </div>
+              <div class="proof-bar-row">
+                <div class="pb-meta">
+                  <span class="pb-name">Frontier Model + Raw Docs</span>
+                  <span class="pb-stat num">80% · 8/10 · 18.9k tok</span>
+                </div>
+                <div class="pb-track"><div class="pb-fill mid" style="width: 80%"></div></div>
+              </div>
+              <div class="proof-bar-row">
+                <div class="pb-meta">
+                  <span class="pb-name">30B + Raw CLI Help</span>
+                  <span class="pb-stat num">70% · 7/10 · 32.9k tok</span>
+                </div>
+                <div class="pb-track"><div class="pb-fill low" style="width: 70%"></div></div>
+              </div>
+              <div class="proof-bar-row is-bad">
+                <div class="pb-meta">
+                  <span class="pb-name">30B + Shipped Manual (17.4 KB)</span>
+                  <span class="pb-stat num">67% · 6/9 · 51.4k tok</span>
+                </div>
+                <div class="pb-track"><div class="pb-fill bad" style="width: 67%"></div></div>
+              </div>
+            </div>
+
+            <div class="proof-stage-foot">
+              <button type="button" class="btn-primary" id="openBlameFromOverview">Explore Blame Graph →</button>
+              <button type="button" class="ctrl-btn" id="quickJumpReplay">Watch -56% Replay</button>
+              <button type="button" class="ctrl-btn" id="quickJumpDiff">View Skill Diff</button>
+            </div>
+          </div>
+
+          <div class="hero-metrics" id="heroStrip" aria-label="Graph scale metrics"></div>
+        </div>
+      </div>
+
+      <!-- 4 Headline Cards (kept cleanly synced with report.json + Verify buttons) -->
+      <div class="cards-grid" id="headlineCards" aria-label="Headline benchmark cards"></div>
+
+      <!-- 2-Column Middle: Blame Chain + Compiler Evolution -->
+      <div class="mc-two-col">
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2>Causal blame chain — runtime failure to Rust commit</h2>
+              <p class="meta">One Cypher traversal links hallucinated flags to upstream source files.</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" class="verify-btn" data-verify="blame">Verify in WASM ↗</button>
+              <button type="button" class="ctrl-btn" id="openGraphFromChain">Full graph →</button>
+            </div>
+          </header>
+          <div class="chain-picker" id="overviewChainPicker"></div>
+          <div id="overviewBlameGraph" class="chain-host"></div>
+        </article>
+
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2>Self-improving compiler shrinks manual by 64%</h2>
+              <p class="meta">Regressive generations (gen 1 &amp; 2) auto-rejected; gen 3 won on pass rate &amp; cost.</p>
+            </div>
+            <span class="pill positive" id="evolveFinalBadge">6.2 KB final</span>
+          </header>
+          <div id="evolveChart" class="chart-host"></div>
+          <p class="chart-note" id="evolveNote"></p>
+        </article>
+      </div>
+
+      <!-- Held-Out Proof Matrix -->
+      <article class="panel" data-ui>
+        <header>
+          <div>
+            <h2>Held-out proof across 59 unseen trials (gen 99)</h2>
+            <p class="meta">95% Wilson confidence intervals across every model and context arm.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="verify-btn" data-verify="matrix">Verify in WASM ↗</button>
+            <button type="button" class="ctrl-btn" id="openReplayFromTable">Compare L3 replay →</button>
+          </div>
+        </header>
+        <div id="reportTable" class="table-wrap"></div>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 2: INTERACTIVE BLAME GRAPH ==================== -->
+    <section class="view-pane" data-pane="blame" aria-label="Interactive Blame Graph">
+      <div class="pane-head">
+        <div>
+          <div class="eyebrow">DUAL-HALF CAUSAL PROPERTY GRAPH · LIVE ANIMATED SIGNAL FLOW</div>
+          <h1>Interactive Relate blame &amp; provenance graph</h1>
+          <p class="sub">Click any node to query its live Relate WASM properties and inspect the exact openCypher traversal.</p>
+        </div>
+        <div class="seg-group" role="group" aria-label="Graph mode">
+          <button type="button" class="ctrl-btn active" id="graphModeGhosts" aria-pressed="true">Ghost blame chains</button>
+          <button type="button" class="ctrl-btn" id="graphModeProvenance" aria-pressed="false">Skill patch provenance</button>
+        </div>
+      </div>
+
+      <div class="insight-strip" id="blameNarrative"></div>
+
+      <div class="blame-layout">
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2 id="graphCanvasTitle">Ghost flag causal topology</h2>
+              <p class="meta" id="graphCanvasSub">Scroll to zoom, drag to pan, or click any node to inspect live WASM properties.</p>
+            </div>
+            <div class="graph-toolbar">
+              <div class="chain-picker compact" id="blameChainPicker"></div>
+              <div class="zoom-controls" aria-label="Graph zoom controls">
+                <button type="button" class="ctrl-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+                <button type="button" class="ctrl-btn num" id="zoomResetBtn">100%</button>
+                <button type="button" class="ctrl-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+                <button type="button" class="ctrl-btn" id="zoomFocusBtn">Focus</button>
+              </div>
+            </div>
+          </header>
+          <div class="graph-canvas-wrap">
+            <div id="interactiveGraphCanvas" class="graph-canvas"></div>
+            <div class="graph-legend" id="graphLegend"></div>
+          </div>
+        </article>
+
+        <article class="panel inspector-panel" data-ui>
+          <header>
+            <h2>Node &amp; Cypher inspector</h2>
+            <span class="pill info num" id="inspectorTiming">WASM live</span>
+          </header>
+          <div id="nodeInspectorBody" class="inspector-body"></div>
+          <div class="inspector-cypher">
+            <div class="inspector-cypher-head">
+              <span class="meta">EXECUTED CYPHER</span>
+              <button type="button" class="ctrl-btn" id="openInspectorCypher">Open in Studio ↗</button>
+            </div>
+            <pre id="inspectorQuery" class="code-block code-font"></pre>
+          </div>
+          <div class="inspector-foot">
+            <button type="button" class="ctrl-btn" id="blameToReplayBtn">Watch L3 Flight Replay →</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- LIVE RELATE GRAPH NODES EXPLORER (1,722 REAL NODES FROM WASM) -->
+      <article class="panel nodes-explorer-panel" data-ui>
+        <header>
+          <div>
+            <h2>Live Relate graph nodes (<span id="nodeTotalCount">1,722</span> nodes in WASM)</h2>
+            <p class="meta">Click any label pill below to inspect real nodes directly from the embedded Relate engine.</p>
+          </div>
+          <span class="panel-tag" id="nodeExplorerMeta">Live WASM</span>
+        </header>
+        <div class="node-label-strip" id="nodeLabelStrip"></div>
+        <div class="node-cards-grid" id="nodeCardsGrid"></div>
+      </article>
+    </section>
+
+    <!-- ==================== VIEW 3: FLIGHT REPLAY (TIME-SCRUBBING ARENA) ==================== -->
+    <section class="view-pane" data-pane="replay" aria-label="Before vs After Flight Replay">
+      <div class="pane-head">
+        <div>
+          <div class="eyebrow">TIME-SCRUBBING TERMINAL ARENA · REAL SANDBOX TRANSCRIPTS</div>
+          <h1>Before vs After CLI flight debugger</h1>
+          <p class="sub">Scrub the timeline to watch the exact same 30B model crash 7 times on the shipped manual vs pass cleanly with the compiled skill.</p>
+        </div>
+        <div class="replay-toolbar">
+          <div class="seg-group" role="group" aria-label="Replay filter">
+            <button type="button" class="ctrl-btn active" id="replayAllBtn" aria-pressed="true">All steps</button>
+            <button type="button" class="ctrl-btn" id="replayFailBtn" aria-pressed="false">Failures only</button>
+            <button type="button" class="ctrl-btn" id="replayStepModeBtn" aria-pressed="false">Step through</button>
+          </div>
+          <div class="step-controls">
+            <button type="button" class="ctrl-btn" id="stepPrevBtn" disabled>Prev</button>
+            <span class="step-counter num" id="stepCounter">1 / 12</span>
+            <button type="button" class="ctrl-btn" id="stepNextBtn" disabled>Next</button>
+            <button type="button" class="btn-primary" id="stepPlayBtn">Auto play</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Timeline Scrubber -->
+      <div class="scrubber-bar" id="scrubberBar">
+        <span class="scrubber-lbl code-font">TIMELINE SCRUBBER</span>
+        <input type="range" id="replayScrubber" min="1" max="12" value="12" aria-label="Scrub replay step" />
+        <span class="scrubber-val code-font" id="scrubberVal">Showing steps 1–12</span>
+      </div>
+
+      <div class="odometer-grid" id="odometerGrid">
+        <div class="odo-card is-bad">
+          <div class="odo-lbl">BEFORE · SHIPPED MANUAL (17.4 KB)</div>
+          <div class="odo-val num" id="odoBefore">81,372 <span class="odo-unit">tokens</span></div>
+          <div class="odo-sub" id="odoBeforeSub">12 steps · 7 syntax errors · FAIL</div>
+        </div>
+        <div class="odo-card is-save">
+          <div class="odo-lbl">LIVE SAVINGS DELTA</div>
+          <div class="odo-val num" id="odoDelta">-45,279 <span class="odo-unit">saved (-56%)</span></div>
+          <div class="odo-sub" id="odoDeltaSub">Same 30B model · same unseen vector task</div>
+        </div>
+        <div class="odo-card is-good">
+          <div class="odo-lbl">AFTER · COMPILED SKILL (6.2 KB)</div>
+          <div class="odo-val num" id="odoAfter">36,093 <span class="odo-unit">tokens</span></div>
+          <div class="odo-sub" id="odoAfterSub">9 steps · clean vector execution · PASS</div>
+        </div>
+      </div>
+      <div class="insight-strip" id="replayInsight"></div>
+      <div class="replay-summary" id="replaySummary"></div>
+      <div class="timeline-strip" id="replayTimeline" aria-label="Step timeline"></div>
+      <div class="replay-grid" id="replayGrid"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: SKILL DIFF, PRE-FLIGHT SCANNER & TRAPS ==================== -->
+    <section class="view-pane" data-pane="traps" aria-label="Skill Diff and Pre-Flight Scanner">
+      <div class="pane-head">
+        <div>
+          <div class="eyebrow">COMPILER DIFF · PASTE-YOUR-OWN CLI SCANNER · CLIENT-SIDE HNSW</div>
+          <h1>Skill diff, trap scanner &amp; vector search</h1>
+          <p class="sub">Inspect how the compiler shrank Relate's skill by 64%, scan any CLI's <code class="code-font">--help</code> output live in your browser, or probe Relate's 384-d HNSW index.</p>
+        </div>
+        <span class="pill info">Xenova/bge-small 384-d</span>
+      </div>
+
+      <!-- NEW: Real Side-by-Side SKILL.md Diff Viewer -->
+      <article class="panel" data-ui>
+        <header>
+          <div>
+            <h2>Real compiler diff: Shipped manual (17.4 KB) vs Evolved skill (6.2 KB)</h2>
+            <p class="meta">Loaded directly from <code class="code-font">SKILL.md</code> and <code class="code-font">relate.evolved.md</code> — bloat &amp; broken links removed, exact vector/ontology guardrails inlined.</p>
+          </div>
+          <div class="head-actions">
+            <span class="pill negative">-11.2 KB removed</span>
+            <span class="pill positive">+33.3 pts pass rate</span>
+          </div>
+        </header>
+        <div class="gen-timeline">
+          <div class="gen-chip"><strong>gen 0</strong> · 50% pass · 17.4 KB <span class="pill">shipped</span></div>
+          <span class="gen-arr">→</span>
+          <div class="gen-chip is-rej"><strong>gen 1</strong> · 25% pass · 5.7 KB <span class="pill negative">✕ auto-rejected</span></div>
+          <span class="gen-arr">→</span>
+          <div class="gen-chip is-rej"><strong>gen 2</strong> · 38% pass · 5.9 KB <span class="pill negative">✕ auto-rejected</span></div>
+          <span class="gen-arr">→</span>
+          <div class="gen-chip is-win"><strong>gen 3</strong> · 88% train / 100% held-out · 6.2 KB <span class="pill positive">✓ accepted</span></div>
+        </div>
+        <div class="diff-proven-bar" id="diffProvenBar">
+          <span class="pill positive">PROVEN_BY HOVER</span>
+          <span id="diffProvenText">Hover any green compiled guardrail line below to highlight the exact held-out trials it cured.</span>
+        </div>
+        <div class="skill-diff-grid">
+          <div class="diff-pane is-old">
+            <div class="diff-pane-head">
+              <span class="pill negative">GEN 0 · SHIPPED MANUAL</span>
+              <span class="meta num" id="diffOldStats">17,493 bytes · 66.7% pass</span>
+            </div>
+            <pre class="diff-pre code-font" id="diffOldBody">Loading shipped SKILL.md...</pre>
+          </div>
+          <div class="diff-pane is-new">
+            <div class="diff-pane-head">
+              <span class="pill positive">GEN 3 · COMPILED SKILL</span>
+              <span class="meta num" id="diffNewStats">6,267 bytes · 100% pass</span>
+            </div>
+            <pre class="diff-pre code-font" id="diffNewBody">Loading evolved SKILL.md...</pre>
+          </div>
+        </div>
+      </article>
+
+      <!-- NEW: Paste-Your-Own CLI --help Mini-Scanner -->
+      <article class="panel" data-ui>
+        <header>
+          <div>
+            <h2>Paste-your-own CLI <code class="code-font">--help</code> trap scanner (live in browser)</h2>
+            <p class="meta">Paste any tool's help output to predict confusable flag pairs, convention gaps, and prompt-bloat risk before running a single agent token.</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="chip-btn" data-sample="docker">Sample: docker</button>
+            <button type="button" class="chip-btn" data-sample="git">Sample: git</button>
+            <button type="button" class="chip-btn" data-sample="relate">Sample: relate</button>
+          </div>
+        </header>
+        <div class="scanner-grid">
+          <div class="scanner-left">
+            <textarea id="helpScanInput" class="code-input code-font" rows="6" placeholder="Paste any CLI --help output here..."></textarea>
+            <div class="scanner-actions">
+              <button type="button" id="helpScanRun" class="btn-primary">Scan for Agent Traps</button>
+              <span class="meta" id="helpScanMeta">Instant heuristic + token budget audit</span>
+            </div>
+          </div>
+          <div class="scanner-right" id="helpScanOut">
+            <div class="state-box">Click a sample preset or paste any CLI <code>--help</code> text to audit agent friction live.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Live HNSW Vector Search + Scorecard -->
+      <div class="mc-two-col">
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2>Live browser HNSW vector search (<code class="code-font">flag_vec</code>)</h2>
+              <p class="meta">Embeds your guessed flag client-side and matches all 134 real Relate flags.</p>
+            </div>
+            <span class="pill info">WASM HNSW</span>
+          </header>
+          <div class="ghost-controls">
+            <label for="ghostInput" class="sr-only">Hypothetical CLI flag</label>
+            <input id="ghostInput" class="code-input code-font" type="text" placeholder="--output-format" value="--output-format" autocomplete="off" />
+            <button type="button" id="ghostGo" class="btn-primary" disabled>Search flag_vec</button>
+          </div>
+          <div class="quick-chips" id="ghostChips">
+            <span class="chips-label">Try:</span>
+            <button type="button" class="chip-btn code-font" data-flag="--output-format">--output-format</button>
+            <button type="button" class="chip-btn code-font" data-flag="--db">--db</button>
+            <button type="button" class="chip-btn code-font" data-flag="--info">--info</button>
+            <button type="button" class="chip-btn code-font" data-flag="--timeout-sec">--timeout-sec</button>
+          </div>
+          <div id="ghostResult" class="ghostresult">Waiting for Relate WASM to finish indexing 134 flags...</div>
+        </article>
+
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2>Trap prediction accuracy scorecard</h2>
+              <p class="meta">Convention gaps caught 57.1% of failures (50% out-of-sample in gen 78); same-command pairs scored 0/7.</p>
+            </div>
+            <span class="panel-tag">All vs gen 78</span>
+          </header>
+          <div id="scorecardView" class="scorecard-wrap"></div>
+        </article>
+      </div>
+
+      <div class="mc-two-col">
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2>All 8 pre-flight traps found on Relate 1.4.0</h2>
+              <p class="meta">Ranked by cosine similarity &amp; observed runtime hit count.</p>
+            </div>
+            <span class="panel-tag" id="trapCountTag">8 traps</span>
+          </header>
+          <div id="trapList" class="traplist"></div>
+        </article>
+
+        <article class="panel" data-ui>
+          <header>
+            <div>
+              <h2>Recorded ghost flags resolved</h2>
+              <p class="meta">Includes subcommand rules &amp; model-resolved unresolved ghosts.</p>
+            </div>
+            <span class="panel-tag">Runtime truth</span>
+          </header>
+          <div id="ghostBoard"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: CYPHER STUDIO ==================== -->
+    <section class="view-pane" data-pane="cypher" aria-label="Cypher Studio">
+      <div class="pane-head">
+        <div>
+          <div class="eyebrow">IN-BROWSER OPENCYPHER ENGINE · ZERO BACKEND</div>
+          <h1>Live RelateDB WASM Cypher studio</h1>
+          <p class="sub">Run openCypher in sub-5ms browser WASM, inspect raw JSON envelopes &amp; engine timings, or use optional BYOK AI to query in plain English.</p>
+        </div>
+        <span class="panel-tag">Ctrl/Cmd + Enter runs</span>
+      </div>
+
+      <article class="panel" data-ui>
+        <header>
+          <div>
+            <h2>Query workbench &amp; live response inspector</h2>
+            <p class="meta">Connected to all 1,722 nodes &amp; 5,257 relationships in browser memory.</p>
+          </div>
+          <span id="cyMeta" class="meta num">Waiting for Relate WASM...</span>
+        </header>
+
+        <div class="byok-copilot" id="byokCopilot">
+          <div class="byok-copilot-head">
+            <span class="pill info">BYOK AI COPILOT</span>
+            <span class="meta">Ask in plain English to generate &amp; run live Cypher on Relate WASM, or explain the current result.</span>
+            <button type="button" class="ctrl-btn" id="byokConfigureInline">Configure key</button>
+          </div>
+          <div class="byok-copilot-row">
+            <label for="byokPrompt" class="sr-only">Ask a question about the Relate graph</label>
+            <input id="byokPrompt" class="code-input" type="text" placeholder="e.g. Which ghost flags caused the most failures and which commit last touched them?" autocomplete="off" />
+            <button type="button" id="byokGenCypher" class="btn-primary">Ask &amp; Run Cypher</button>
+            <button type="button" id="byokExplain" class="ctrl-btn">Explain Result</button>
+          </div>
+          <div class="quick-chips" id="byokChips">
+            <span class="chips-label">Try asking:</span>
+            <button type="button" class="chip-btn" data-ask="List every ghost flag with its trial count, target command or flag, and resolution method">All ghost flags &amp; targets</button>
+            <button type="button" class="chip-btn" data-ask="Compare pass rate and average tokens by model and arm on generation 99">Compare gen 99 arms</button>
+            <button type="button" class="chip-btn" data-ask="Find the top 5 MCP tools with the largest schema byte size">Largest MCP schemas</button>
+          </div>
+          <div id="byokAnswer" class="byok-answer" hidden></div>
+        </div>
+
+        <div class="qpicker" id="qpicker"></div>
+        <label for="cy" class="sr-only">Cypher query</label>
+        <textarea id="cy" class="code-input code-font" spellcheck="false" rows="4"></textarea>
+        <div class="console-actions">
+          <button type="button" id="run" class="btn-primary" disabled>Run Cypher</button>
+          <div class="seg-group" role="group" aria-label="Response output view">
+            <button type="button" class="ctrl-btn active" id="cyViewTable" aria-pressed="true">Table view</button>
+            <button type="button" class="ctrl-btn" id="cyViewJson" aria-pressed="false">JSON envelope</button>
+          </div>
+          <button type="button" class="ctrl-btn" id="cyCopyJson">Copy JSON</button>
+        </div>
+        <div id="cyTelemetry" class="cy-telemetry" hidden></div>
+        <div id="cyOut" class="cyout"></div>
+      </article>
+
+      <article class="panel" data-ui>
+        <header>
+          <div>
+            <h2>Every evolved skill patch validated on held-out trials</h2>
+            <p class="meta">7 accepted gen 3 patches linked via PROVEN_BY edges across 20 held-out passes.</p>
+          </div>
+          <span class="panel-tag">Patch provenance</span>
+        </header>
+        <div id="provList" class="prov-list"></div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<!-- ==================== SLIDE-OVER LIVE EVIDENCE DRAWER ==================== -->
+<div id="evidenceBackdrop" class="drawer-backdrop" hidden>
+  <aside class="evidence-drawer" role="dialog" aria-modal="true" aria-labelledby="evidenceTitle">
+    <div class="drawer-head">
+      <div>
+        <div class="eyebrow">LIVE RELATE WASM VERIFICATION</div>
+        <h2 id="evidenceTitle">Verified Directly From Graph</h2>
+      </div>
+      <button type="button" class="ctrl-btn" id="evidenceClose">Close</button>
+    </div>
+    <div class="drawer-meta" id="evidenceMeta">Running live Cypher in browser WASM...</div>
+    <div class="drawer-sec-lbl">EXECUTED OPENCYPHER QUERY</div>
+    <pre class="code-block code-font" id="evidenceQuery"></pre>
+    <div class="drawer-sec-lbl">LIVE WASM RESULT</div>
+    <div id="evidenceTable" class="table-wrap"></div>
+    <div class="drawer-foot">
+      <button type="button" class="btn-primary" id="evidenceOpenStudio">Open in Cypher Studio →</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ==================== GLOBAL CMD+K COMMAND PALETTE ==================== -->
+<div id="cmdPalette" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Command Palette">
+  <div class="cmd-card">
+    <div class="cmd-input-row">
+      <span class="cmd-icon">⌘</span>
+      <input id="cmdInput" type="text" placeholder="Type a command, jump to a workspace, or verify a metric in WASM..." autocomplete="off" />
+      <kbd>ESC</kbd>
+    </div>
+    <div class="cmd-list" id="cmdList"></div>
+  </div>
+</div>
+
+<!-- ==================== BROWSER BYOK MODAL ==================== -->
+<div id="byokModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="byokModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="eyebrow">BRING YOUR OWN KEY · ZERO BACKEND</div>
+        <h2 id="byokModalTitle">Browser BYOK API Settings</h2>
+      </div>
+      <button type="button" class="ctrl-btn" id="byokClose" aria-label="Close BYOK settings">Close</button>
+    </div>
+    <p class="meta">Keys stay strictly in this tab's <code class="code-font">sessionStorage</code> and are sent directly from your browser to the selected provider's HTTPS API. The rest of Windtunnel runs 100% key-free on Relate WASM.</p>
+    <div class="byok-form">
+      <label class="field-label" for="byokProvider">Provider Preset</label>
+      <select id="byokProvider" class="code-input">
+        <option value="nim">NVIDIA NIM (OpenAI-Compatible)</option>
+        <option value="openai_compat">Any OpenAI-Compatible API &amp; URL (OpenAI, OpenRouter, Ollama, vLLM)</option>
+        <option value="anthropic_compat">Any Claude / Anthropic-Compatible API &amp; URL (/v1/messages)</option>
+        <option value="groq">Groq (OpenAI-Compatible)</option>
+        <option value="gemini">Google Gemini (OpenAI-Compatible)</option>
+        <option value="cloudflare">Cloudflare Workers AI</option>
+        <option value="ollama">Local (Ollama / vLLM / LM Studio — keyless)</option>
+      </select>
+
+      <label class="field-label" for="byokProtocol">Wire Protocol (Dual-SDK Adapter)</label>
+      <select id="byokProtocol" class="code-input">
+        <option value="openai">OpenAI-Compatible (/chat/completions · Vercel AI SDK)</option>
+        <option value="anthropic">Claude / Anthropic-Compatible (/messages · x-api-key)</option>
+      </select>
+
+      <label class="field-label" for="byokBaseUrl">Base URL (Any Compatible Endpoint)</label>
+      <input id="byokBaseUrl" class="code-input code-font" type="url" placeholder="https://api.openai.com/v1 or https://api.anthropic.com/v1" autocomplete="off" />
+
+      <div id="byokCfWrap" hidden>
+        <label class="field-label" for="byokAccountId">Cloudflare Account ID</label>
+        <input id="byokAccountId" class="code-input code-font" type="text" placeholder="e.g. a1b2c3d4..." autocomplete="off" />
+      </div>
+
+      <label class="field-label" for="byokModel">Model ID</label>
+      <input id="byokModel" class="code-input code-font" type="text" autocomplete="off" />
+
+      <label class="field-label" for="byokApiKey">API Key</label>
+      <input id="byokApiKey" class="code-input code-font" type="password" placeholder="Paste your API key (never saved to disk)" autocomplete="off" />
+
+      <div id="byokStatus" class="byok-status" hidden></div>
+
+      <div class="modal-actions">
+        <button type="button" id="byokSave" class="btn-primary">Save for Session</button>
+        <button type="button" id="byokTest" class="ctrl-btn">Test Key</button>
+        <button type="button" id="byokClear" class="ctrl-btn">Clear Key</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./app.js"></script>
+
+<footer class="wt-colophon" aria-label="Windtunnel credits">
+  <div><strong>WINDTUNNEL</strong> · git blame for AI agents · Powered by <a href="https://relatedb.ai" target="_blank" rel="noopener">Relate by Neo4j</a> (1,722 nodes · zero-key WASM)</div>
+  <div><strong>Built by one human mind</strong> · with <span class="wt-credit-gold">Gemini</span> &amp; <span class="wt-credit-gold">Kiro</span></div>
+</footer>
+
+</body>
+</html>

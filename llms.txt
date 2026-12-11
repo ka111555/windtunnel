@@ -1,0 +1,19 @@
+# Windtunnel — git blame for AI agents (Relate by Neo4j)
+
+> Single embedded Relate graph (`data/windtunnel.rl`: 1,722 nodes, 5,257 relationships) fusing Tool Surface + Agent Flight Records to trace coding-agent failures to exact maintainer commits in 6 hops and compile proven `SKILL.md` files (100% 10/10 held-out pass rate, -68% tokens, <3 ms live browser WASM verification, zero API keys).
+
+## Core Files
+- `README.md`: Full architecture, Why Only Relate comparison, 3-command Quickstart, Cypher snippets, and Devpost AI disclosure.
+- `SKILL.md`: Agent-executable verification guide, canonical Cypher queries, and CLI commands.
+- `data/windtunnel.rl`: Committed embedded Relate 1.4.0 store (1,722 nodes, 5,257 edges).
+- `web/index.html`: Zero-key `@relate/relate-wasm` Mission Control UI (GitHub Pages ready).
+- `web/ai_adapter.js` & `windtunnel/llm/adapters.py`: Universal Dual-SDK (OpenAI-compat + Claude/Anthropic-compat + LiteLLM + keyless Ollama) adapter.
+- `tests/test_windtunnel.py`: 15 automated unit + real local HTTP Dual-SDK integration tests.
+
+## Quick Verification
+- `windtunnel check` -> `{'orphan_steps': 0, 'orphan_failures': 0, 'steps_missing_tool': 0, 'failures_missing_tool': 0, 'stale_ghosts': 0}`
+- `pytest -q` -> `15 passed`
+- `ruff check .` -> `All checks passed!`
+
+## Credits
+Built by one human mind · with Gemini & Kiro.

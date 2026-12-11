@@ -1,0 +1,10 @@
+Usage: relate telemetry on|off|status
+
+telemetry manages anonymous usage metrics.
+  on      Enable and persist the setting
+  off     Disable and persist the setting
+  status  Print the effective state and the layer that decided it
+
+Examples:
+  # See whether anonymous usage metrics are on
+  relate telemetry status

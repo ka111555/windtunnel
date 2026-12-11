@@ -1,0 +1,37 @@
+[project]
+name = "windtunnel"
+version = "0.1.0"
+description = "git blame for agent failures: measure, trace, and repair how AI coding agents use a developer tool, on a Relate graph."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Windtunnel" }]
+dependencies = [
+    "relate-db==1.4.0",
+    "fastembed==0.9.1",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+sdks = ["litellm>=1.40", "openai>=1.30", "anthropic>=0.30"]
+dev = ["ruff", "pytest"]
+
+[project.scripts]
+windtunnel = "windtunnel.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["windtunnel*"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# BLE001: broad `except Exception` is intentional in the harness and router,
+# where one trial or one provider call must never crash the whole run.
+ignore = ["B904", "E402"]

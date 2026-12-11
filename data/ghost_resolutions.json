@@ -1,0 +1,14 @@
+{
+ "relate|query|--env": {
+  "meant": "NONE",
+  "intent": "set environment variable RELATE_PREVIEW=ontology for the query command",
+  "fix": "prefix the command with the variable: RELATE_PREVIEW=ontology relate query --database graph.rl \"CALL db.ontology.get()\"",
+  "by": "nemotron-ultra"
+ },
+ "relate|query|--output": {
+  "meant": "NONE",
+  "intent": "write query results to a file",
+  "fix": "redirect stdout to answer.txt using > answer.txt",
+  "by": "nemotron-ultra"
+ }
+}

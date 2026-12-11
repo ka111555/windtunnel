@@ -1,0 +1,17 @@
+Usage: relate clone [--wal-dir DIR] [--to-snapshot-format F] [--markdown-body-properties LIST] SOURCE DEST
+
+clone copies a database into a new store and exits. Each side is a
+native directory, or a single-file bundle when its path ends in .rl.
+It reads the LSN visible on open, does not follow, and does not write
+the source. Refused for :memory:. --wal-dir is the source WAL
+(directory sources only; a .rl bundle embeds its WAL); the clone's
+WAL is <DEST>/wal for a directory destination.
+  --wal-dir DIR           Source WAL of a directory source (default <SOURCE>/wal)
+  --to-snapshot-format F  Destination snapshot codec (parquet|json|markdown); default: the source codec
+  --markdown-body-properties LIST  Body properties of a markdown destination
+                         (LIST or Label=LIST; entries separated by ';'); default:
+                         the source's recorded configuration, else body
+
+Examples:
+  # Copy a database into a new store
+  relate clone ./mydata ./backup

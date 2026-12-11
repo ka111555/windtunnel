@@ -1,0 +1,15 @@
+Usage: relate upgrade [--yes] [--check]
+       relate update  [--yes] [--check]  (alias of upgrade)
+
+upgrade checks the latest release listed by the website's releases.json
+and replaces the running binary (macOS and Linux only);
+`update` is an alias. An install owned by a package manager (its
+.relate-package-managed marker sits beside the binary) is never
+replaced: upgrade names the package's own upgrade command instead.
+  --yes    Install the skill when none is installed, without asking
+           (installed skills update regardless)
+  --check  Report current-vs-latest only; download and modify nothing
+
+Examples:
+  # See whether a newer release exists, without installing it
+  relate upgrade --check

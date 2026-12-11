@@ -1,0 +1,518 @@
+{
+  "tool": "relate",
+  "frontier": "nemotron-ultra",
+  "small": "nemotron-lightning",
+  "counts": {
+    "Arm": 3,
+    "Command": 14,
+    "Commit": 110,
+    "DocChunk": 321,
+    "ExitCode": 6,
+    "Failure": 73,
+    "Flag": 134,
+    "Generation": 4,
+    "GhostFlag": 3,
+    "MCPTool": 3,
+    "Patch": 17,
+    "SkillLine": 234,
+    "Step": 663,
+    "Surface": 4,
+    "Task": 9,
+    "Tool": 1,
+    "Trap": 8,
+    "Trial": 115,
+    "_relationships": 5257
+  },
+  "report_card": {
+    "nemotron-lightning/raw_docs": {
+      "model": "nemotron-lightning",
+      "arm": "raw_docs",
+      "n": 10,
+      "passed": 7,
+      "pass_rate": 0.7,
+      "ci95": [
+        0.397,
+        0.892
+      ],
+      "avg_tokens": 32913,
+      "avg_steps": 7.2
+    },
+    "nemotron-ultra/raw_docs": {
+      "model": "nemotron-ultra",
+      "arm": "raw_docs",
+      "n": 10,
+      "passed": 8,
+      "pass_rate": 0.8,
+      "ci95": [
+        0.49,
+        0.943
+      ],
+      "avg_tokens": 18880,
+      "avg_steps": 4.3
+    },
+    "nemotron-lightning/shipped_skill": {
+      "model": "nemotron-lightning",
+      "arm": "shipped_skill",
+      "n": 9,
+      "passed": 6,
+      "pass_rate": 0.667,
+      "ci95": [
+        0.354,
+        0.879
+      ],
+      "avg_tokens": 51437,
+      "avg_steps": 7.6
+    },
+    "nemotron-ultra/shipped_skill": {
+      "model": "nemotron-ultra",
+      "arm": "shipped_skill",
+      "n": 10,
+      "passed": 8,
+      "pass_rate": 0.8,
+      "ci95": [
+        0.49,
+        0.943
+      ],
+      "avg_tokens": 39122,
+      "avg_steps": 5.6
+    },
+    "nemotron-lightning/evolved_skill": {
+      "model": "nemotron-lightning",
+      "arm": "evolved_skill",
+      "n": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.722,
+        1.0
+      ],
+      "avg_tokens": 16315,
+      "avg_steps": 4.5
+    },
+    "nemotron-ultra/evolved_skill": {
+      "model": "nemotron-ultra",
+      "arm": "evolved_skill",
+      "n": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.722,
+        1.0
+      ],
+      "avg_tokens": 13779,
+      "avg_steps": 4.1
+    }
+  },
+  "headline": {
+    "small_evolved": {
+      "model": "nemotron-lightning",
+      "arm": "evolved_skill",
+      "n": 10,
+      "passed": 10,
+      "pass_rate": 1.0,
+      "ci95": [
+        0.722,
+        1.0
+      ],
+      "avg_tokens": 16315,
+      "avg_steps": 4.5
+    },
+    "frontier_raw": {
+      "model": "nemotron-ultra",
+      "arm": "raw_docs",
+      "n": 10,
+      "passed": 8,
+      "pass_rate": 0.8,
+      "ci95": [
+        0.49,
+        0.943
+      ],
+      "avg_tokens": 18880,
+      "avg_steps": 4.3
+    },
+    "small_shipped": {
+      "model": "nemotron-lightning",
+      "arm": "shipped_skill",
+      "n": 9,
+      "passed": 6,
+      "pass_rate": 0.667,
+      "ci95": [
+        0.354,
+        0.879
+      ],
+      "avg_tokens": 51437,
+      "avg_steps": 7.6
+    },
+    "small_raw": {
+      "model": "nemotron-lightning",
+      "arm": "raw_docs",
+      "n": 10,
+      "passed": 7,
+      "pass_rate": 0.7,
+      "ci95": [
+        0.397,
+        0.892
+      ],
+      "avg_tokens": 32913,
+      "avg_steps": 7.2
+    }
+  },
+  "provenance": [
+    {
+      "summary": "Added ontology opt-in requirement and fallback schema discovery commands",
+      "addresses": [
+        "Model people, projects, and WORKS_ON",
+        "Create three people in a .rl store"
+      ],
+      "proven_heldout": 20
+    },
+    {
+      "summary": "Added explicit output mode guidance with rowCap warning",
+      "addresses": [
+        "Vector search with the SEARCH clause",
+        "Create three people in a .rl store"
+      ],
+      "proven_heldout": 20
+    },
+    {
+      "summary": "Condensed skill to ~40% original size by removing all non-CLI client guides, selection tables, and verbose prose",
+      "addresses": [
+        "Vector search over documents",
+        "Vector search with the SEARCH clause"
+      ],
+      "proven_heldout": 20
+    },
+    {
+      "summary": "Added DO NOT table for common failure patterns (clone, db.create, piping, memory)",
+      "addresses": [
+        "Model people, projects, and WORKS_ON",
+        "Create three people in a .rl store",
+        "Vector search over documents",
+        "Vector search with the SEARCH clause"
+      ],
+      "proven_heldout": 20
+    },
+    {
+      "summary": "Fixed vector() function signature requiring dimensions and FLOAT32",
+      "addresses": [
+        "Vector search over documents",
+        "Vector search with the SEARCH clause"
+      ],
+      "proven_heldout": 20
+    },
+    {
+      "summary": "Fixed vector index syntax with mandatory indexConfig and backticks",
+      "addresses": [
+        "Vector search over documents",
+        "Vector search with the SEARCH clause"
+      ],
+      "proven_heldout": 20
+    },
+    {
+      "summary": "Added concrete CREATE DATABASE guardrail (doesn't exist) and correct .rl creation pattern",
+      "addresses": [
+        "Model people, projects, and WORKS_ON",
+        "Create three people in a .rl store",
+        "Vector search over documents",
+        "Vector search with the SEARCH clause"
+      ],
+      "proven_heldout": 20
+    }
+  ],
+  "scorecard": {
+    "generation": null,
+    "attributable_failures": 7,
+    "by_kind": {
+      "confusable_flags": {
+        "traps": 7,
+        "traps_hit": 0,
+        "failures_predicted": 0
+      },
+      "convention_gap": {
+        "traps": 1,
+        "traps_hit": 1,
+        "failures_predicted": 4
+      }
+    },
+    "traps_total": 8,
+    "traps_hit_by_a_failure": 1,
+    "trap_precision": 0.125,
+    "failures_a_trap_predicted": 4,
+    "failure_recall": 0.571
+  },
+  "scorecard_out_of_sample": {
+    "generation": 78,
+    "attributable_failures": 2,
+    "by_kind": {
+      "confusable_flags": {
+        "traps": 7,
+        "traps_hit": 0,
+        "failures_predicted": 0
+      },
+      "convention_gap": {
+        "traps": 1,
+        "traps_hit": 1,
+        "failures_predicted": 1
+      }
+    },
+    "traps_total": 8,
+    "traps_hit_by_a_failure": 1,
+    "trap_precision": 0.125,
+    "failures_a_trap_predicted": 1,
+    "failure_recall": 0.5
+  },
+  "traps": [
+    {
+      "kind": "convention_gap",
+      "severity": 1.0,
+      "detail": "--info is a common option elsewhere, but here `info` is a subcommand; agents will pass it as a flag",
+      "predicted_ghost": "--info",
+      "hits": 4
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.9196,
+      "detail": "[serve] --body-deadline-secs ~ --header-deadline-secs (cosine 0.920)",
+      "predicted_ghost": null,
+      "hits": 0
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.8981,
+      "detail": "[serve] --ws-allow-origin ~ --bolt (cosine 0.898)",
+      "predicted_ghost": null,
+      "hits": 0
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.8858,
+      "detail": "[query] --pretty ~ --json (cosine 0.886)",
+      "predicted_ghost": null,
+      "hits": 0
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.8858,
+      "detail": "[(global)] --pretty ~ --json (cosine 0.886)",
+      "predicted_ghost": null,
+      "hits": 0
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.8827,
+      "detail": "[serve] --query-timeout-max-secs ~ --query-timeout-secs (cosine 0.883)",
+      "predicted_ghost": null,
+      "hits": 0
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.8774,
+      "detail": "[serve] --ws-allow-origin ~ --origin (cosine 0.877)",
+      "predicted_ghost": null,
+      "hits": 0
+    },
+    {
+      "kind": "confusable_flags",
+      "severity": 0.8409,
+      "detail": "[extension] --approve ~ --re-approve (cosine 0.841)",
+      "predicted_ghost": null,
+      "hits": 0
+    }
+  ],
+  "blame_chains": [
+    {
+      "ghost": "--info",
+      "passed_to": "(global)",
+      "trials": 4,
+      "models": [
+        "nemotron-lightning"
+      ],
+      "example": "relate --database graph.rl --info",
+      "intent": "run the `info` subcommand",
+      "fix": "`info` is a subcommand: `relate info ...`, not `--info`",
+      "resolved_by": "subcommand",
+      "meant": "info (subcommand)",
+      "how": "subcommand",
+      "help_source": "surfaces/relate-cli/src/help/options.rs",
+      "commit": "4c65ea6958be",
+      "commit_subject": "feat(relate): the vortex-store experimental opt-in \u2014 ADR-0703's gate on every surface (#893)",
+      "commit_author": "Michael Hunger",
+      "commit_date": "2026-11-27T12:49:31Z",
+      "commit_url": "https://github.com/relatedb/relate/commit/4c65ea6958bef27a8b6f73bb0e0fde44216364bd",
+      "predicted_by": [
+        "convention_gap"
+      ]
+    },
+    {
+      "ghost": "--output",
+      "passed_to": "query",
+      "trials": 2,
+      "models": [
+        "nemotron-bolt"
+      ],
+      "example": "relate query \"MATCH (p:Person)-[:WORKS_ON]->(proj:Project) WITH p, count(proj) AS projectCount ORDER BY projectCount DESC LIMIT 1 RETURN p.name AS personName\" --database graph.rl --format json --output answer.txt",
+      "intent": "write query results to a file",
+      "fix": "redirect stdout to answer.txt using > answer.txt",
+      "resolved_by": "model",
+      "meant": null,
+      "how": null,
+      "help_source": "surfaces/relate-cli/src/help/options.rs",
+      "commit": "4c65ea6958be",
+      "commit_subject": "feat(relate): the vortex-store experimental opt-in \u2014 ADR-0703's gate on every surface (#893)",
+      "commit_author": "Michael Hunger",
+      "commit_date": "2026-11-27T12:49:31Z",
+      "commit_url": "https://github.com/relatedb/relate/commit/4c65ea6958bef27a8b6f73bb0e0fde44216364bd",
+      "predicted_by": []
+    },
+    {
+      "ghost": "--env",
+      "passed_to": "query",
+      "trials": 1,
+      "models": [
+        "nemotron-lightning"
+      ],
+      "example": "relate query --database graph.rl \"CALL db.ontology.get()\" --env RELATE_PREVIEW=ontology",
+      "intent": "set environment variable RELATE_PREVIEW=ontology for the query command",
+      "fix": "prefix the command with the variable: RELATE_PREVIEW=ontology relate query --database graph.rl \"CALL db.ontology.get()\"",
+      "resolved_by": "model",
+      "meant": null,
+      "how": null,
+      "help_source": "surfaces/relate-cli/src/help/options.rs",
+      "commit": "4c65ea6958be",
+      "commit_subject": "feat(relate): the vortex-store experimental opt-in \u2014 ADR-0703's gate on every surface (#893)",
+      "commit_author": "Michael Hunger",
+      "commit_date": "2026-11-27T12:49:31Z",
+      "commit_url": "https://github.com/relatedb/relate/commit/4c65ea6958bef27a8b6f73bb0e0fde44216364bd",
+      "predicted_by": []
+    }
+  ],
+  "flights": [
+    {
+      "task": "relate/L3-vector-cities",
+      "model": "nemotron-lightning",
+      "runs": {
+        "shipped_skill": {
+          "file": "flights/L3-vector-cities.nemotron-lightning.shipped_skill.json",
+          "passed": false,
+          "tokens": 81372,
+          "steps": 12,
+          "wall_s": 12.0
+        },
+        "evolved_skill": {
+          "file": "flights/L3-vector-cities.nemotron-lightning.evolved_skill.json",
+          "passed": true,
+          "tokens": 36093,
+          "steps": 9,
+          "wall_s": 9.9
+        }
+      }
+    }
+  ],
+  "ghosts": [
+    {
+      "typed": "--info",
+      "typed_in": "(global)",
+      "meant": "info (subcommand)",
+      "cmd": "(global)",
+      "how": "subcommand",
+      "sim": 1.0,
+      "times": 4
+    },
+    {
+      "typed": "--output",
+      "typed_in": "query",
+      "meant": "redirect stdout to answer.txt using > answer.txt",
+      "cmd": "query",
+      "how": "model",
+      "sim": null,
+      "times": 2
+    },
+    {
+      "typed": "--env",
+      "typed_in": "query",
+      "meant": "prefix the command with the variable: RELATE_PREVIEW=ontology relate query --database graph.rl \"CALL db.ontology.get()\"",
+      "cmd": "query",
+      "how": "model",
+      "sim": null,
+      "times": 1
+    }
+  ],
+  "generations": [
+    {
+      "n": 0,
+      "train_pass": 0.5,
+      "train_tokens": 59577.4,
+      "accepted": true,
+      "is_shipped": true,
+      "skill_chars": 17417
+    },
+    {
+      "n": 1,
+      "train_pass": 0.25,
+      "train_tokens": 33810.8,
+      "accepted": false,
+      "is_shipped": false,
+      "skill_chars": 5724
+    },
+    {
+      "n": 2,
+      "train_pass": 0.375,
+      "train_tokens": 43010.5,
+      "accepted": false,
+      "is_shipped": false,
+      "skill_chars": 5921
+    },
+    {
+      "n": 3,
+      "train_pass": 0.875,
+      "train_tokens": 22032.5,
+      "accepted": true,
+      "is_shipped": false,
+      "skill_chars": 6225
+    }
+  ],
+  "confusable": [
+    {
+      "cmd": "serve",
+      "a": "--body-deadline-secs",
+      "b": "--header-deadline-secs",
+      "sim": 0.92
+    },
+    {
+      "cmd": "serve",
+      "a": "--ws-allow-origin",
+      "b": "--bolt",
+      "sim": 0.898
+    },
+    {
+      "cmd": "query",
+      "a": "--pretty",
+      "b": "--json",
+      "sim": 0.886
+    },
+    {
+      "cmd": "(global)",
+      "a": "--pretty",
+      "b": "--json",
+      "sim": 0.886
+    },
+    {
+      "cmd": "serve",
+      "a": "--query-timeout-max-secs",
+      "b": "--query-timeout-secs",
+      "sim": 0.883
+    },
+    {
+      "cmd": "serve",
+      "a": "--ws-allow-origin",
+      "b": "--origin",
+      "sim": 0.877
+    },
+    {
+      "cmd": "extension",
+      "a": "--approve",
+      "b": "--re-approve",
+      "sim": 0.841
+    }
+  ]
+}

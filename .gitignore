@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Virtualenvs / tooling (kept outside the repo, never committed)
+.venv/
+.secrets/
+.tools/
+
+# Node / web build intermediates
+node_modules/
+web/node_modules/
+web/dist/
+
+# Working Relate stores and their WAL/snapshot siblings.
+# The committed, judge-inspectable stores live under data/ and are
+# force-added there, so this ignore never hides them.
+*.rl
+*.rl-wal
+*.rl-shm
+/runs/
+/scratch/
+
+# OS
+.DS_Store
+submission/
+frames/
+*.mp4
+
+!data/windtunnel.rl

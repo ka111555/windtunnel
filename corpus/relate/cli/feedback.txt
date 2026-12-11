@@ -1,0 +1,30 @@
+Usage: relate feedback [TEXT | enable | disable] [--category NAME] [--expected TEXT] [--observed TEXT]
+
+feedback files a public GitHub issue about this CLI: TEXT becomes the issue
+title and body in your browser, and you edit and submit the form there.
+Nothing is sent from this command. Without an argument, feedback prints the
+standing agent-feedback grant.
+
+  TEXT       What went wrong. A multi-line TEXT's first line is the title and
+             the rest the body; a one-line TEXT is the title, cut at 80
+             characters back to a space, while the body keeps the whole text.
+  enable     Let agents send feedback reports for 30 days.
+             Needs a terminal:
+             the line it prints names the destination before the grant is
+             recorded.
+  disable    Revoke the agent-feedback grant.
+
+The action words are always actions: to file a report whose text is
+"enable" or "disable", pass it with --observed.
+
+feedback flags:
+  --category NAME   Prefix the title with a category; default friction. One
+                    of friction, unclear_error, unexpected_behavior, or
+                    missing_capability
+  --expected TEXT   Append what you expected to the issue body
+  --observed TEXT   The explicit spelling of TEXT (giving both is a usage
+                    error)
+
+Examples:
+  # File a GitHub issue about CLI friction
+  relate feedback "the info command printed help instead of the version"

@@ -1,0 +1,20 @@
+Usage: relate run <name> [flags]
+
+Run an installed command-kind extension: the child walks its
+source and emits rows over the wire; the host alone owns the store, the
+caps and the exit codes.
+
+Installed actions:
+  none (relate extension install <name> adds one)
+
+  -d, --database PATH   Database to import into (default :memory:).
+                         An explicit --database exits after the import; without
+                         it, a TTY opens the shell on the in-memory graph.
+
+An uninstalled name fails closed with the discovery error — nothing is
+fetched; the flags an action accepts are its own
+manifest's flag table.
+
+Examples:
+  # Run an installed action into a store the host owns
+  relate run greet ./src -d ./graph

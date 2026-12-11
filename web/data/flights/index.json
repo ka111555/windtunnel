@@ -1,0 +1,22 @@
+[
+ {
+  "task": "relate/L3-vector-cities",
+  "model": "nemotron-lightning",
+  "runs": {
+   "shipped_skill": {
+    "file": "flights/L3-vector-cities.nemotron-lightning.shipped_skill.json",
+    "passed": false,
+    "tokens": 81372,
+    "steps": 12,
+    "wall_s": 12.0
+   },
+   "evolved_skill": {
+    "file": "flights/L3-vector-cities.nemotron-lightning.evolved_skill.json",
+    "passed": true,
+    "tokens": 36093,
+    "steps": 9,
+    "wall_s": 9.9
+   }
+  }
+ }
+]

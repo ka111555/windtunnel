@@ -428,10 +428,12 @@
         </header>
         <div class="scanner-grid">
           <div class="scanner-left">
-            <textarea id="helpScanInput" class="code-input code-font" rows="6" placeholder="Paste any CLI --help output here..."></textarea>
-            <div class="scanner-actions">
+            <textarea id="helpScanInput" class="code-input code-font" rows="6" placeholder="Paste any CLI --help output or SKILL.md here..."></textarea>
+            <div class="scanner-actions" style="flex-wrap:wrap;gap:8px;">
               <button type="button" id="helpScanRun" class="btn-primary">Scan for Agent Traps</button>
-              <span class="meta" id="helpScanMeta">Instant heuristic + token budget audit</span>
+              <button type="button" id="helpExportSkillBtn" class="ctrl-btn">Export Compiled SKILL.md</button>
+              <button type="button" id="helpExportCypherBtn" class="ctrl-btn">Ingest WASM &amp; Export .cypher</button>
+              <span class="meta" id="helpScanMeta">Instant heuristic + live WASM graph ingest</span>
             </div>
           </div>
           <div class="scanner-right" id="helpScanOut">

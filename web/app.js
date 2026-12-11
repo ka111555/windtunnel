@@ -2446,6 +2446,83 @@ function initMissionControl() {
     runHelpScanner(scanIn.value);
   }
   $("#helpScanRun")?.addEventListener("click", () => runHelpScanner($("#helpScanInput")?.value));
+  function triggerTextDownload(filename, content, mime = "text/plain;charset=utf-8") {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function extractScannedSurface(rawText) {
+    const txt = String(rawText || "").trim();
+    const usageMatch = txt.match(/usage:\s*([a-z0-9_-]+)/i);
+    const tool = (usageMatch ? usageMatch[1] : "custom-cli").toLowerCase();
+    const flags = Array.from(new Set((txt.match(/--[a-zA-Z0-9][a-zA-Z0-9_-]{1,30}/g) || []))).slice(0, 30);
+    const subcmds = [];
+    for (const line of txt.split(/\r?\n/)) {
+      const m = line.match(/^\s{2,4}([a-z][a-z0-9-]{1,20})\s{2,}(.+)$/);
+      if (m && !["usage", "options", "commands"].includes(m[1])) subcmds.push({ name: m[1], desc: m[2].trim().slice(0, 120) });
+    }
+    const traps = [];
+    for (const sc of subcmds) {
+      if (["info", "status", "check", "format", "output", "env", "clean", "init"].includes(sc.name) && !flags.includes(`--${sc.name}`)) {
+        traps.push({ kind: "cross_cli_convention", fix: `Use subcommand \`${tool} ${sc.name}\`, NOT flag \`--${sc.name}\`.` });
+      }
+    }
+    return { tool, flags, subcmds, traps };
+  }
+
+  $("#helpExportSkillBtn")?.addEventListener("click", () => {
+    const raw = $("#helpScanInput")?.value || HELP_SAMPLES.relate;
+    const s = extractScannedSurface(raw);
+    const lines = [
+      `# ${s.tool} — Windtunnel Compiled SKILL.md`,
+      "",
+      "## Guardrails (Auto-Compiled from Live Scanner)",
+      ...(s.traps.length ? s.traps.map((t) => `- **${t.kind}**: ${t.fix}`) : [`- Always verify flags with \`${s.tool} --help\` before executing.`]),
+      "",
+      "## Verified Subcommands",
+      ...(s.subcmds.length ? s.subcmds.map((c) => `- \`${s.tool} ${c.name}\`: ${c.desc}`) : ["- (root CLI surface)"]),
+      "",
+      "## Verified Flags",
+      s.flags.length ? s.flags.map((f) => `\`${f}\``).join(", ") : "_None detected_",
+      "",
+    ];
+    triggerTextDownload(`${s.tool}-compiled-SKILL.md`, lines.join("\n"), "text/markdown;charset=utf-8");
+    showToast(`Exported ${s.tool}-compiled-SKILL.md`, "success");
+  });
+
+  $("#helpExportCypherBtn")?.addEventListener("click", async () => {
+    const raw = $("#helpScanInput")?.value || HELP_SAMPLES.relate;
+    const s = extractScannedSurface(raw);
+    const esc = (v) => String(v).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const stmts = [
+      `MERGE (t:Tool {id: '${esc(s.tool)}'}) SET t.name = '${esc(s.tool)}', t.tool = '${esc(s.tool)}', t.onboarded = 'browser-wasm';`,
+      ...s.subcmds.slice(0, 12).map(
+        (c) => `MERGE (c:Command {id: '${esc(s.tool)}/cmd/${esc(c.name)}'}) SET c.name = '${esc(c.name)}', c.tool = '${esc(s.tool)}' WITH c MATCH (t:Tool {id: '${esc(s.tool)}'}) MERGE (t)-[:HAS_COMMAND]->(c);`
+      ),
+      ...s.flags.slice(0, 16).map(
+        (fl) => `MERGE (f:Flag {id: '${esc(s.tool)}/flag/${esc(fl)}'}) SET f.name = '${esc(fl)}', f.tool = '${esc(s.tool)}';`
+      ),
+      ...s.traps.map(
+        (tr, i) => `MERGE (tr:Trap {id: '${esc(s.tool)}/trap/${i}'}) SET tr.kind = '${esc(tr.kind)}', tr.detail = '${esc(tr.fix)}', tr.tool = '${esc(s.tool)}';`
+      ),
+    ];
+    let ingested = 0;
+    if (window.__wtRelateDb) {
+      for (const q of stmts) {
+        try { await window.__wtRelateDb.query(q); ingested++; } catch (_) {}
+      }
+    }
+    triggerTextDownload(`${s.tool}-windtunnel.cypher`, stmts.join("\n") + "\n");
+    showToast(`Exported ${s.tool}-windtunnel.cypher (${stmts.length} Cypher statements${ingested ? `, ${ingested} ingested live into WASM` : ""})`, "success");
+  });
+
   document.querySelectorAll("[data-sample]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const s = HELP_SAMPLES[btn.dataset.sample] || HELP_SAMPLES.relate;

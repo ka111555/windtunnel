@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 from .paths import REPO, relate_bin
 
@@ -246,6 +247,23 @@ def cmd_schema(_a) -> None:
     print(json.dumps(ONTOLOGY, indent=2))
 
 
+
+
+def cmd_onboard(args: argparse.Namespace) -> None:
+    from windtunnel.onboard import onboard_cli
+
+    summary = onboard_cli(args.cmd_name, Path(args.store), max_subcommands=args.max_subcommands)
+    if args.out_skill:
+        Path(args.out_skill).write_text(summary["skill_md"])
+    print(json.dumps({k: v for k, v in summary.items() if k != "skill_md"}, indent=2))
+
+
+def cmd_mcp(args: argparse.Namespace) -> None:
+    from windtunnel.mcp_guardrail import serve_stdio
+
+    serve_stdio(Path(args.store))
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="windtunnel",
@@ -338,6 +356,15 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("providers")
     s.set_defaults(fn=cmd_providers)
+
+    s = sub.add_parser("onboard", help="Zero-code auto-onboarding for any installed CLI")
+    s.add_argument("--cmd", dest="cmd_name", required=True, help="Installed CLI command, e.g. git, ruff, gh")
+    s.add_argument("--max-subcommands", type=int, default=8)
+    s.add_argument("--out-skill", default=None, help="Optional path to write compiled starter SKILL.md")
+    s.set_defaults(fn=cmd_onboard)
+
+    s = sub.add_parser("mcp", help="Run live MCP Pre-Flight Guardrail JSON-RPC stdio server")
+    s.set_defaults(fn=cmd_mcp)
 
     s = sub.add_parser("schema")
     s.set_defaults(fn=cmd_schema)

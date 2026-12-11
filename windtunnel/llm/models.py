@@ -131,7 +131,7 @@ MODELS: dict[str, LogicalModel] = {
 
 # The two models the headline experiment compares, plus the skill compiler.
 FRONTIER = "nemotron-ultra"
-SMALL = "nemotron-bolt"
+SMALL = "nemotron-lightning"
 COMPILER = "nemotron-ultra"
 
 # Ordered preference lists per role when auto-selecting from available API keys.

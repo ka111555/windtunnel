@@ -32,3 +32,4 @@ frames/
 *.mp4
 
 !data/windtunnel.rl
+!data/multi_cli.rl
